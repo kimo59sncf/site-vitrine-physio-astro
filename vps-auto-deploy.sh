@@ -114,6 +114,11 @@ if [ ! -f ".env" ] && [ -f ".env.example" ]; then
   echo "⚠️  VÉRIFIEZ LES VALEURS dans $PROJECT_DIR/.env !"
 fi
 
+# 2.5 Nettoyage pré-build (libère l'espace disque avant le build)
+info "🧹 Nettoyage pré-build (build cache et images dangling)..."
+docker builder prune -f || true
+docker image prune -f || true
+
 # 3. Build Docker avec docker compose
 info "🔨 Construction de l'image Docker..."
 $DC build --no-cache || error "Échec du build Docker"
