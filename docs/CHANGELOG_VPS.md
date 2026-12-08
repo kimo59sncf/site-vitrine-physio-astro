@@ -1,5 +1,26 @@
 # Changelog - Configuration VPS
 
+## Version 3.1 - 2026-12-08
+
+### 🐛 Correction : articles de blog non publiés
+
+#### Cause
+- Le build Docker échouait avec `ENOSPC: no space left on device` lors de `npm ci`.
+- Le disque `/` était saturé à 100% (166M libres), principalement à cause du build cache Docker (2.31 GB).
+- Conséquence : le code était bien mis à jour sur le VPS (`git reset --hard`), mais l'image Docker n'était pas reconstruite. Le conteneur servait donc l'ancienne version du site sans les nouveaux articles.
+
+#### Correctif
+- Purge du build cache Docker : 2.31 GB récupérés.
+- Disque `/` : 100% → 86% (2.9G libres).
+- Relance du déploiement `vps-auto-deploy.sh deploy` : build réussi, conteneurs redémarrés.
+- Les 6 articles sont désormais visibles sur le blog en ligne.
+
+#### Prévention
+- Le build cache Docker doit être purgé régulièrement (`docker builder prune -f`).
+- Surveiller l'espace disque avant chaque déploiement automatique.
+
+---
+
 ## Version 3.0 - 2026-11-13
 
 ### 🔒 Durcissement sécurité
