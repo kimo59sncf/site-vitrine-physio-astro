@@ -1,145 +1,58 @@
-# 🤖 Automatisation du blog — 1 article par semaine (chaque vendredi)
+# Automatisation éditoriale du blog
 
-Le blog du site est alimenté **automatiquement chaque vendredi** par un nouvel
-article rédigé par l'IA (OpenAI / ChatGPT), puis **publié en ligne sans
-aucune intervention manuelle**.
+Le blog de PhysioKbNyon bénéficie d'un processus de création assistée par l'intelligence artificielle. L'objectif est d'aider à produire régulièrement des contenus utiles sur la physiothérapie, tout en conservant une validation humaine avant toute publication.
 
----
+## Sélection des sujets
 
-## 🔄 Chaîne complète d'automatisation
+La sélection tient compte du contenu déjà publié, de l'actualité saisonnière, des besoins locaux et de la diversité des sujets. Elle vise à éviter les doublons thématiques et à proposer des articles pertinents pour les patients de Nyon, de La Côte et de Suisse romande.
 
-```
-Vendredi 09:00 UTC (11h00 heure de Paris)
-        │
-        ▼
-┌─────────────────────────────────┐
-│  GitHub Actions :               │
-│  weekly-blog-post.yml           │
-│                                 │
-│  1. Si la queue d'articles      │
-│     (scripts/blog-queue.json)   │
-│     n'est pas vide → article    │
-│     prêt publié. Sinon l'IA     │
-│     choisit un sujet INÉDIT     │
-│     (anti-doublon SEO + saison) │
-│  2. Génération de l'article     │
-│     (Markdown + frontmatter     │
-│     SEO : title, description,   │
-│     tags, keywords)             │
-│  3. Pull Request vers master    │
-│     (relecture avant merge)     │
-└──────────────┬──────────────────┘
-               │ merge de la PR
-               ▼
-┌─────────────────────────────────┐
-│  GitHub Actions :               │
-│  deploy.yml (déclenché auto     │
-│  au push sur master)            │
-│                                 │
-│  4. Déploiement sur le VPS      │
-│     (Docker rebuild)            │
-└──────────────┬──────────────────┘
-               │
-               ▼
-        ✅ Article EN LIGNE
-           + sitemap.xml mis à jour automatiquement
-           + données structurées JSON-LD (BlogPosting)
-           + page /blog mise à jour
-```
+## Génération assistée par IA
 
----
+L'IA peut assister plusieurs étapes :
 
-## ⚙️ Configuration (une seule fois)
+- Proposer ou sélectionner un sujet
+- Construire un plan éditorial
+- Rédiger une première version
+- Préparer les métadonnées de référencement
+- Aider à structurer les titres, les réponses et les appels à l'action
 
-### 1. Ajouter la clé API OpenAI dans GitHub
+La génération automatisée ne remplace pas l'analyse professionnelle ni la relecture éditoriale.
 
-1. Obtenez une clé sur <https://platform.openai.com/api-keys>
-2. Dans le dépôt GitHub :
-   **Settings → Secrets and variables → Actions → New repository secret**
-3. Créez le secret :
+## SEO naturel
 
-   | Nom             | Valeur                |
-   | --------------- | --------------------- |
-   | `OPENAI_API_KEY` | `sk-...` (votre clé) |
+Chaque article vise un contenu original, lisible et utile. La recherche de référencement naturel repose notamment sur :
 
-### 2. (Optionnel) Choisir le modèle
+- Une intention de recherche clairement identifiée
+- Un vocabulaire correspondant aux questions des patients
+- Des titres hiérarchisés et des paragraphes concis
+- Des liens internes cohérents
+- Des métadonnées adaptées à chaque article
+- Des données structurées pour aider les moteurs à comprendre le contenu
 
-**Settings → Secrets and variables → Actions → Variables → New repository variable**
+## SEO local
 
-| Nom           | Valeur par défaut | Alternatives            |
-| ------------- | ----------------- | ----------------------- |
-| `OPENAI_MODEL` | `gpt-4o`          | `gpt-4o-mini` (moins cher), `gpt-4-turbo`… |
+Les contenus peuvent référencer les besoins locaux, les spécificités de la région de Nyon et les habitudes de consultation en Suisse romande. Cette optimisation reste contextualisée et ne remplace pas les informations officielles, médicales ou réglementaires.
 
-> 💡 **Coût indicatif** : ~0,01–0,05 € par article avec `gpt-4o`,
-> ~10× moins avec `gpt-4o-mini`.
+## GEO
 
-**C'est tout !** Dès le vendredi suivant, l'article sera généré et une
-Pull Request créée — mergez-la pour publier.
+Le projet prépare également les articles pour les interfaces de recherche génératives. Le contenu privilégie les réponses factuelles, structurées, explicites et faciles à synthétiser, tout en signalant les limites des informations générales.
 
----
+## Validation humaine
 
-## 🧪 Tester / déclencher manuellement
+Avant publication, une relecture vérifie :
 
-### Depuis GitHub (recommandé)
+- L'exactitude des informations
+- La prudence des conseils médicaux
+- La pertinence pour les patients locaux
+- L'absence de duplications
+- La qualité du style et du vocabulaire
+- Les métadonnées SEO
+- Les liens internes et les appels à l'action
 
-**Actions → « Publication hebdomadaire article de blog » → Run workflow**
+Cette étape de validation permet d'éviter qu'une génération automatisée produise seule une publication publique.
 
-- Laissez le champ *Sujet* vide → l'IA choisit le sujet automatiquement.
-- Ou saisissez un sujet précis, ex. `la rééducation après une chirurgie du ménisque`.
+## Pull Requests GitHub
 
-### En local
+Une proposition d'article passe généralement par une Pull Request GitHub. Les changements sont visibles, examinables et réversibles avant intégration à la branche principale. Cette approche fournit une étape de contrôle éditorial et conserve l'historique des modifications.
 
-```bash
-# Vérifier ce qui serait fait (aucun appel API, aucun coût)
-npm run blog:dry-run
-
-# Générer un vrai article (nécessite OPENAI_API_KEY dans le shell)
-$env:OPENAI_API_KEY="sk-..."   # PowerShell
-npm run blog:generate
-
-# Générer sur un sujet imposé
-$env:BLOG_TOPIC="la tendinite du coude (épicondylite)"
-npm run blog:generate
-```
-
----
-
-## 🔍 Pourquoi c'est bon pour le SEO
-
-| Mécanisme                        | Détail                                                                 |
-| -------------------------------- | ---------------------------------------------------------------------- |
-| **Anti-cannibalisation**         | L'IA reçoit la liste des articles déjà publiés et choisit un sujet inédit. |
-| **Contenu frais hebdomadaire**   | Google favorise les sites régulièrement mis à jour.                     |
-| **Saisonnalité**                 | Les sujets s'adaptent à la saison (ski en hiver, randonnée en été…).    |
-| **SEO local**                    | Les articles ciblent Nyon / La Côte / Suisse romande.                   |
-| **Métadonnées complètes**        | `title`, `description`, `tags`, `keywords` générés pour chaque article. |
-| **Données structurées**          | JSON-LD `BlogPosting` + `BreadcrumbList` + `FAQPage` sur chaque page.   |
-| **Sitemap auto**                 | `sitemap.xml` est régénéré à chaque build avec les nouveaux articles.   |
-| **Maillage interne + CTA**       | Chaque article se termine par un appel à l'action vers le cabinet.      |
-
----
-
-## 📁 Fichiers concernés
-
-| Fichier                             | Rôle                                                        |
-| ----------------------------------- | ----------------------------------------------------------- |
-| `.github/workflows/weekly-blog-post.yml` | Planification du vendredi + queue/IA + Pull Request   |
-| `.github/workflows/deploy.yml`      | Déploiement VPS (déclenché au merge/push sur master)      |
-| `scripts/blog-queue.json`           | Queue d'articles prêts à publier (prioritaire sur l'IA)   |
-| `scripts/publish-weekly-post.js`    | Publication depuis la queue                               |
-| `scripts/generate-blog-post.js`     | Génération de l'article via l'API OpenAI (queue vide)     |
-| `src/content/blog/*.md`             | Articles publiés (un nouveau fichier chaque vendredi)     |
-| `src/content/config.ts`             | Schéma de validation du frontmatter                         |
-| `src/pages/sitemap.xml.ts`          | Sitemap dynamique (inclut automatiquement les nouveaux posts)|
-
----
-
-## ❓ Dépannage
-
-| Problème                                  | Solution                                                                 |
-| ----------------------------------------- | ------------------------------------------------------------------------ |
-| Le workflow échoue sur « Générer l'article » | Vérifiez le secret `OPENAI_API_KEY` et le crédit du compte OpenAI.        |
-| L'article est commité mais pas en ligne   | Vérifiez l'onglet Actions : le workflow « Deploy to VPS » a dû se lancer. |
-| Le cron ne se déclenche pas               | Sur les dépôts peu actifs, GitHub désactive les crons après 60 jours. Un simple push les réactive. |
-| Modifier l'heure/le jour de publication   | Éditez la ligne `cron:` dans `.github/workflows/weekly-blog-post.yml` ([crontab.guru](https://crontab.guru) pour la syntaxe). |
-| Pas de build automatique                  | Le merge de la Pull Request sur `master` déclenche automatiquement `deploy.yml`. |
+Les procédures techniques de configuration, les secrets, les identifiants, les environnements de déploiement et les détails d'exploitation ne sont pas documentés dans ce dépôt public.
